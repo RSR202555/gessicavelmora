@@ -1,36 +1,98 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Catálogo (sem checkout) — Gessica Velmora
 
-## Getting Started
+Site catálogo (SEM pagamento/checkout) focado em conversão via WhatsApp.
 
-First, run the development server:
+- Stack: Next.js (App Router) + TypeScript + TailwindCSS
+- Sem backend/sem banco: produtos/categorias/banners em arquivo local
+- Carrinho rápido (localStorage) + Finalização no WhatsApp
+
+## Como rodar (local)
+
+Na pasta do projeto:
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abra:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- `http://localhost:3000`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Deploy na Vercel
 
-## Learn More
+- Suba o repositório no GitHub/GitLab/Bitbucket
+- Importe o projeto na Vercel
+- **Build settings padrão**
+  - Build Command: `next build`
+  - Output: padrão (Next.js)
+- **Sem variáveis de ambiente**
 
-To learn more about Next.js, take a look at the following resources:
+## Configurações importantes
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Número do WhatsApp
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Edite:
 
-## Deploy on Vercel
+- `src/config/site.ts` → `whatsappNumber`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Formato sugerido:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `+55DD9XXXXXXXX`
+
+### URL do site
+
+Edite:
+
+- `src/config/site.ts` → `siteUrl`
+
+Isso é usado para montar links absolutos no texto do WhatsApp.
+
+## Mensagens prontas do WhatsApp
+
+Arquivo:
+
+- `src/lib/whatsapp.ts`
+
+O projeto tem mensagens diferentes para:
+
+- CTA geral (Home / barra mobile)
+- CTA de produto (inclui nome, preço, link e quantidade)
+- CTA do carrinho rápido (lista de itens + total estimado + link do site)
+
+## Estrutura de pastas (principais)
+
+```text
+src/
+  app/
+    page.tsx                  # Home (landing de conversão)
+    catalogo/page.tsx         # Catálogo (filtros + busca + ordenação)
+    produto/[slug]/page.tsx   # Página do produto
+    carrinho/page.tsx         # Carrinho rápido
+    sobre/page.tsx
+    contato/page.tsx
+    politica/page.tsx
+    termos/page.tsx
+  components/
+    site/                     # Navbar, Footer, barra CTA mobile
+    catalog/                  # ProductCard + CatalogClient
+    product/                  # QuantitySelector + ProductActions
+    cart/                     # CartProvider + CartPageClient
+    ui/                       # Button, Badge, ToastProvider
+  config/
+    site.ts                   # Nome, WhatsApp, Instagram e URL do site
+  data/
+    catalog.ts                # Seed local: categorias, banners e 16 produtos
+  lib/
+    whatsapp.ts               # Monta wa.me com encode + mensagens
+    cart.ts                   # Carrinho localStorage
+    format.ts                 # formatBRL
+    url.ts                    # absoluteUrl
+```
+
+## Observações
+
+- Este projeto é um catálogo e não realiza pagamento.
+- “Parcelamento” é apenas informativo.
+- O carrinho é “rápido”: serve para montar um resumo e enviar no WhatsApp.
+
